@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="Quiz.Api.Tests/Quiz.Api.Tests.csproj" />
   <Project Path="Quiz.Api/Quiz.Api.csproj" />
 </Solution>
