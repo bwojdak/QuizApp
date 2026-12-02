@@ -42,6 +42,17 @@ function QuizDetailsView({quizId, onBack}: QuizDetailsViewProps) {
             setDeleteError('Failed to delete');
         }
     }
+    async function handleDeleteQuiz(quizId: number) {
+        try {
+            setDeleteError(null);
+            if (!window.confirm("Delete this quiz?")) return;
+            const response = await fetch(`/api/quizzes/${quizId}`, {method: 'DELETE'});
+            if (!response.ok) throw new Error("Failed to delete");
+            onBack()
+        } catch{
+            setDeleteError('Failed to delete');
+        }
+    }
 
 
     if (loading) return <div>Loading...</div>;
@@ -49,7 +60,10 @@ function QuizDetailsView({quizId, onBack}: QuizDetailsViewProps) {
     if (quiz === null) return <div>No quiz found</div>;
     return (
         <div className="card">
+            <div className="questionHeader">
             <button onClick={onBack}>← Back</button>
+            <button onClick={() => handleDeleteQuiz(quiz.id)}>Delete</button>
+            </div>
             <h1>{quiz.title}</h1>
             {quiz.description && <p>{quiz.description}</p>}
             {deleteError && <p>{deleteError}</p>}
