@@ -16,6 +16,7 @@ public class QuestionsController : ControllerBase
 {
     private readonly AppDbContext _context;
     private readonly AnthropicClient _anthropic;
+    private const int DefaultTimeLimitSeconds = 20;
 
     public QuestionsController(AppDbContext context, AnthropicClient anthropic)
     {
@@ -65,8 +66,8 @@ public class QuestionsController : ControllerBase
     [HttpPost("{quizId:int}/questions/generate")]
     public async Task<IActionResult> GenerateQuestion([FromRoute] int quizId, GenerateQuestionsRequestDto dto)
     {
-        var quiz = await _context.Quizzes.FirstOrDefaultAsync(q => q.Id == quizId);
-        if (quiz is null) return NotFound();
+        var quizExists = await _context.Quizzes.AnyAsync(q => q.Id == quizId);
+        if (!quizExists) return NotFound();
         var prompt = $"""
                       Generate {dto.QuestionsCount} quiz questions about: {dto.Topic}.
                       Difficulty: {dto.difficulty}.
@@ -129,11 +130,67 @@ public class QuestionsController : ControllerBase
             .OfType<TextBlock>()
             .Select(t => t.Text));
 
-        var generated = JsonSerializer.Deserialize<GeneratedQuizDto>(text,
-            new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        GeneratedQuizDto? generated;
+        try
+        {
+            generated = JsonSerializer.Deserialize<GeneratedQuizDto>(text,
+                new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        }
+        catch (JsonException)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway, "AI returned an invalid response.");
+        }
 
-        return Ok(generated);
+        var validQuestions = generated?.Questions
+            .Where(IsValidGeneratedQuestion)
+            .ToList() ?? [];
+
+        if (validQuestions.Count == 0)
+            return StatusCode(StatusCodes.Status502BadGateway, "AI did not return any valid questions.");
+
+        int maxOrder = await _context.Questions
+            .Where(q => q.QuizId == quizId)
+            .MaxAsync(q => (int?)q.OrderInQuiz) ?? 0;
+
+        var questions = validQuestions.Select((q, index) =>
+        {
+            var answers = q.Answers.ToArray();
+            Random.Shared.Shuffle(answers);
+
+            return new Question
+            {
+                QuizId = quizId,
+                Content = q.Content,
+                OrderInQuiz = maxOrder + 1 + index,
+                TimeLimitSeconds = DefaultTimeLimitSeconds,
+                Answers = answers.Select(a => new Answer
+                {
+                    Content = a.Content,
+                    IsCorrect = a.IsCorrect
+                }).ToList()
+            };
+        }).ToList();
+
+        _context.Questions.AddRange(questions);
+        await _context.SaveChangesAsync();
+
+        var result = questions.Select(q => new QuestionDto(
+            q.Id,
+            q.Content,
+            q.TimeLimitSeconds,
+            q.OrderInQuiz,
+            q.Answers.Select(a => new AnswerDto(a.Id, a.Content, a.IsCorrect)).ToList()
+        )).ToList();
+
+        return Ok(result);
     }
+
+    private static bool IsValidGeneratedQuestion(GeneratedQuestionDto q) =>
+        !string.IsNullOrWhiteSpace(q.Content)
+        && q.Content.Length <= 300
+        && q.Answers.Count == 4
+        && q.Answers.Count(a => a.IsCorrect) == 1
+        && q.Answers.All(a => !string.IsNullOrWhiteSpace(a.Content) && a.Content.Length <= 200);
 
     [HttpGet("{quizId:int}/questions/{questionId:int}")]
     public async Task<IActionResult> GetQuestion([FromRoute] int quizId, [FromRoute] int questionId)

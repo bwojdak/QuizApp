@@ -7,10 +7,11 @@ const difficultyValues: Record<Difficulty, number> = {
     hard: 2,
 };
 type Props = {
+    onCreated: () => void;
     quizId: number;
 }
 
-function GenerateQuestionsByAiForm({quizId}: Props) {
+function GenerateQuestionsByAiForm({quizId,onCreated}: Props) {
     const [questionTopic, setQuestionTopic] = useState<string>("")
     const [questionCount, setQuestionCount] = useState<number>(1)
     const [difficulty, setDifficulty] = useState<Difficulty>("medium")
@@ -31,7 +32,9 @@ function GenerateQuestionsByAiForm({quizId}: Props) {
             });
             if (!response.ok) throw new Error("Failed to generate");
             console.log(response.body);
-        } catch {
+            onCreated()
+        } catch (err){
+            console.error(err)
             setError("Failed to generate questions")
         }
     }

@@ -65,7 +65,7 @@ function QuizDetailsView({quizId, onBack}: QuizDetailsViewProps) {
             <button onClick={() => handleDeleteQuiz(quiz.id)}>Delete</button>
             </div>
             <button className="generateQuestionsByAiButton" onClick={() => setGenerateQuestionsByAi(true)}>Generate questions by AI</button>
-            {generateQuestionsByAi ? <GenerateQuestionsByAiForm quizId={quizId}></GenerateQuestionsByAiForm> : null}
+            {generateQuestionsByAi ? <GenerateQuestionsByAiForm quizId={quizId} onCreated={() => setRefreshKey(k => k + 1)}></GenerateQuestionsByAiForm> : null}
             <h1>{quiz.title}</h1>
             {quiz.description && <p>{quiz.description}</p>}
             {deleteError && <p>{deleteError}</p>}
