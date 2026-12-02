@@ -59,3 +59,4 @@ export type JoinGameResult = {
    token: string;
    players: string[];
 }
+

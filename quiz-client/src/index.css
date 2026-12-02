@@ -28,6 +28,33 @@ body{
   margin: 0 auto;
   margin-bottom: 20px;
 }
+.generateQuestionCard{
+  background: #6B5396;
+  padding: 20px;
+  border-radius: 30px;
+  max-width: 600px;
+  margin: 0 auto;
+  margin-bottom: 20px;
+}
+.generateQuestionCard label {
+  display: flex;
+  flex-direction: column;
+}
+
+.generateQuestionCard .row {
+  display: flex;
+  gap: 12px;
+}
+
+.generateQuestionCard .row label {
+  flex: 1;
+}
+
+.generateQuestionCard .row input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
 .cardTitle{
   margin-top: 0px;
 }
@@ -263,7 +290,7 @@ input[type="radio"]{
   margin: 5px;
   transform: scale(2);
 }
-input[type="number"]{
+input[type="number"] {
   width: auto;
 }
 .timeLimitLabel{
@@ -322,6 +349,34 @@ input[type="number"]{
   align-items: center;
   justify-content: center;
   padding: 0 0 8px 0;
+}
+.generateQuestionsByAiButton{
+  width: 97%;
+}
+  .generateQuestionCard .difficultyField {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .difficultyOptions {
+    display: flex;
+    gap: 6px;
+  }
+
+.difficultyOption {
+  flex: 1;
+  width: auto;
+  margin: 0;
+  padding: 10px;
+  font-size: 15px;
+  background: #5A4580;
+  border: 2px solid transparent;
+  border-radius: 10px;
+}
+
+.difficultyOption.active {
+  background: #9884BD;
+  border-color: #E9E4F2;
 }
 .cardHeader {
   position: relative;

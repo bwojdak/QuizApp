@@ -1,3 +1,4 @@
+using Anthropic;
 using Microsoft.EntityFrameworkCore;
 using Quiz.Api.Data;
 using Quiz.Api.Game;
@@ -16,6 +17,10 @@ builder.Services.AddOpenApi();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<GameStore>();
 builder.Services.AddSingleton<GameRunner>();
+builder.Services.AddSingleton(new AnthropicClient
+{
+    ApiKey = builder.Configuration["Anthropic:ApiKey"]
+});
 
 var app = builder.Build();
 

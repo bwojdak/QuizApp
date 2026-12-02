@@ -1,6 +1,7 @@
 ﻿import {useState, useEffect} from 'react';
 import type {QuizDetails} from "../types.ts";
 import AddQuestionForm from "./AddQuestionForm";
+import GenerateQuestionsByAiForm from "./GenerateQuestionsByAiForm.tsx";
 
 type QuizDetailsViewProps = {
     quizId: number;
@@ -12,6 +13,7 @@ function QuizDetailsView({quizId, onBack}: QuizDetailsViewProps) {
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [generateQuestionsByAi,setGenerateQuestionsByAi] = useState<boolean>(false);
     const [refreshKey, setRefreshKey] = useState<number>(0);
     const [editingQuestionId, setEditingQuestionId] = useState<number | null>(null);
     useEffect(() => {
@@ -53,8 +55,6 @@ function QuizDetailsView({quizId, onBack}: QuizDetailsViewProps) {
             setDeleteError('Failed to delete');
         }
     }
-
-
     if (loading) return <div>Loading...</div>;
     if (error) return <div>{error}</div>;
     if (quiz === null) return <div>No quiz found</div>;
@@ -64,6 +64,8 @@ function QuizDetailsView({quizId, onBack}: QuizDetailsViewProps) {
             <button onClick={onBack}>← Back</button>
             <button onClick={() => handleDeleteQuiz(quiz.id)}>Delete</button>
             </div>
+            <button className="generateQuestionsByAiButton" onClick={() => setGenerateQuestionsByAi(true)}>Generate questions by AI</button>
+            {generateQuestionsByAi ? <GenerateQuestionsByAiForm quizId={quizId}></GenerateQuestionsByAiForm> : null}
             <h1>{quiz.title}</h1>
             {quiz.description && <p>{quiz.description}</p>}
             {deleteError && <p>{deleteError}</p>}
@@ -104,7 +106,7 @@ function QuizDetailsView({quizId, onBack}: QuizDetailsViewProps) {
             ) : (
                 <p>No questions yet.</p>
             )}
-            <AddQuestionForm quizId={quiz.id} onCreated={() => setRefreshKey(k => k + 1)}/>
+            {generateQuestionsByAi ? null : <AddQuestionForm quizId={quiz.id} onCreated={() => setRefreshKey(k => k + 1)}/>}
         </div>
     );
 };
